@@ -1,0 +1,1095 @@
+{
+  "version" : "66.0",
+  "nodes" : {
+    "FORMULA2" : {
+      "action" : "computeRelative",
+      "sources" : [ "JOIN5" ],
+      "parameters" : {
+        "partitionBy" : [ "RECORD_ID" ],
+        "orderBy" : [ {
+          "fieldName" : "TIMESTAMP_DERIVED",
+          "direction" : "DESC"
+        } ],
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "IsMostRecentInteractionForID",
+          "label" : "Is Most Recent Interaction For ID",
+          "formulaExpression" : "case \r\n    when lag(TIMESTAMP_DERIVED) is null\r\n    then 'true'\r\n    else 'false'\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "REPLACE3" : {
+      "action" : "formula",
+      "sources" : [ "FORMULA2" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "MappedAsset.Asset_Name_replace",
+          "newProperties" : {
+            "name" : "MappedAsset.Asset_Name"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "MappedAsset.Asset_Name" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "MappedAsset.Asset_Name_replace",
+          "label" : "Asset Name",
+          "formulaExpression" : "coalesce(\"MappedAsset.Asset_Name\", null, 'Unmapped')",
+          "precision" : 255
+        } ]
+      }
+    },
+    "FORMULA12" : {
+      "action" : "formula",
+      "sources" : [ "REPLACE3" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "IsUnmapped",
+          "label" : "Is Unmapped",
+          "formulaExpression" : "case \r\n    when \"MappedAsset.Asset_Name\" = 'Unmapped'\r\n    then 'true'\r\n    else 'false'\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "REPLACE5" : {
+      "action" : "formula",
+      "sources" : [ "JOIN7" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "MappedAsset.Asset_Name_replace",
+          "newProperties" : {
+            "name" : "MappedAsset.Asset_Name"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "MappedAsset.Asset_Name" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "MappedAsset.Asset_Name_replace",
+          "label" : "Asset Name",
+          "formulaExpression" : "coalesce(\"MappedAsset.Asset_Name\", null, 'Unmapped')",
+          "precision" : 255
+        } ]
+      }
+    },
+    "FORMULA13" : {
+      "action" : "formula",
+      "sources" : [ "REPLACE5" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "IsUnampped",
+          "label" : "Is Unmapped",
+          "formulaExpression" : "case \r\n    when \"MappedAsset.Asset_Name\" = 'Unmapped'\r\n    then 'true'\r\n    else 'false'\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "JOIN5" : {
+      "action" : "join",
+      "sources" : [ "LOAD_DATASET10", "EDIT_ATTRIBUTES1" ],
+      "schema" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "MappedAsset.App_Name", "MappedAsset.Assets_Last_Modified_By", "MappedAsset.Assets_Last_Modified_Date" ]
+        }
+      },
+      "parameters" : {
+        "joinType" : "LOOKUP",
+        "leftKeys" : [ "RECORD_ID" ],
+        "rightQualifier" : "MappedAsset",
+        "rightKeys" : [ "Asset_Id" ]
+      }
+    },
+    "JOIN7" : {
+      "action" : "join",
+      "sources" : [ "LOAD_DATASET12", "APPEND2" ],
+      "schema" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "MappedAsset.Asset_Id", "MappedAsset.Assets_Last_Modified_Date", "MappedAsset.Is_Deleted", "MappedAsset.Date_Deleted", "MappedAsset.Used_In_Last_30_Days", "MappedAsset.Asset_Type", "MappedAsset.App_Name", "MappedAsset.Assets_Last_Modified_By" ]
+        }
+      },
+      "parameters" : {
+        "joinType" : "LOOKUP",
+        "leftKeys" : [ "RECORD_ID" ],
+        "rightQualifier" : "MappedAsset",
+        "rightKeys" : [ "Asset_Id" ]
+      }
+    },
+    "EDIT_ATTRIBUTES1" : {
+      "action" : "schema",
+      "sources" : [ "APPEND2" ],
+      "parameters" : {
+        "fields" : [ {
+          "name" : "Name",
+          "newProperties" : {
+            "label" : "Mapped Asset Name",
+            "name" : "Name"
+          }
+        } ]
+      }
+    },
+    "LOAD_DATASET7" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "Id", "FolderName", "Title", "LastModifiedById", "LastModifiedDate" ],
+        "dataset" : {
+          "type" : "connectedDataset",
+          "label" : "Dashboard",
+          "connectionName" : "SFDC_LOCAL",
+          "sourceObjectName" : "Dashboard"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "FORMULA1" : {
+      "action" : "formula",
+      "sources" : [ "LOAD_DATASET7" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Asset_Type",
+          "label" : "Asset_Type",
+          "formulaExpression" : "'Lightning Dashboard'",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "FORMULA10" : {
+      "action" : "formula",
+      "sources" : [ "FORMULA1" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Is_Deleted",
+          "label" : "Is Deleted",
+          "formulaExpression" : "'false'",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "FILTER1" : {
+      "action" : "filter",
+      "sources" : [ "FORMULA12" ],
+      "parameters" : {
+        "filterExpressions" : [ {
+          "type" : "TEXT",
+          "field" : "IsMostRecentInteractionForID",
+          "operator" : "EQUAL",
+          "operands" : [ "true" ]
+        } ]
+      }
+    },
+    "DROP_FIELDS4" : {
+      "action" : "schema",
+      "sources" : [ "JOIN9" ],
+      "parameters" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "ActiveList.MostRecentInteractionTimestamp", "Usage.TIMESTAMP_DERIVED" ]
+        }
+      }
+    },
+    "EDIT_ATTRIBUTES2" : {
+      "action" : "schema",
+      "sources" : [ "DROP_FIELDS4" ],
+      "parameters" : {
+        "fields" : [ {
+          "name" : "App_Name",
+          "newProperties" : {
+            "label" : "App Name",
+            "name" : "AppName"
+          }
+        } ]
+      }
+    },
+    "EDIT_ATTRIBUTES3" : {
+      "action" : "schema",
+      "sources" : [ "EDIT_ATTRIBUTES2" ],
+      "parameters" : {
+        "fields" : [ {
+          "name" : "Asset_Id",
+          "newProperties" : {
+            "label" : "Asset ID",
+            "name" : "AssetID"
+          }
+        } ]
+      }
+    },
+    "EDIT_ATTRIBUTES4" : {
+      "action" : "schema",
+      "sources" : [ "EDIT_ATTRIBUTES3" ],
+      "parameters" : {
+        "fields" : [ {
+          "name" : "Asset_Name",
+          "newProperties" : {
+            "label" : "Asset Name",
+            "name" : "AssetName"
+          }
+        } ]
+      }
+    },
+    "EDIT_ATTRIBUTES5" : {
+      "action" : "schema",
+      "sources" : [ "EDIT_ATTRIBUTES4" ],
+      "parameters" : {
+        "fields" : [ {
+          "name" : "LastModifiedUser.Name",
+          "newProperties" : {
+            "label" : "Last Modified User Name",
+            "name" : "LastModifiedUser.Name"
+          }
+        } ]
+      }
+    },
+    "EDIT_ATTRIBUTES6" : {
+      "action" : "schema",
+      "sources" : [ "EDIT_ATTRIBUTES5" ],
+      "parameters" : {
+        "fields" : [ {
+          "name" : "NewMostRecentTimestamp",
+          "newProperties" : {
+            "label" : "Most Recent Interaction Timestamp",
+            "name" : "MostRecentInteractionTimestamp",
+            "typeProperties" : {
+              "type" : "DATETIME",
+              "format" : "yyyy-MM-dd"
+            }
+          }
+        } ]
+      }
+    },
+    "EDIT_ATTRIBUTES7" : {
+      "action" : "schema",
+      "sources" : [ "FORMULA16" ],
+      "parameters" : {
+        "fields" : [ {
+          "name" : "Assets_Last_Modified_Date",
+          "newProperties" : {
+            "label" : "Assets Last Modified Date",
+            "name" : "Assets_Last_Modified_Date",
+            "typeProperties" : {
+              "type" : "DATETIME",
+              "format" : "yyyy-MM-dd"
+            }
+          }
+        } ]
+      }
+    },
+    "REPLACE6" : {
+      "action" : "formula",
+      "sources" : [ "EDIT_ATTRIBUTES7" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "AppName_replace",
+          "newProperties" : {
+            "name" : "AppName"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "AppName" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "AppName_replace",
+          "label" : "App Name",
+          "formulaExpression" : "coalesce(AppName, null, '-')",
+          "precision" : 255
+        } ]
+      }
+    },
+    "FORMULA16" : {
+      "action" : "formula",
+      "sources" : [ "EDIT_ATTRIBUTES6" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "MostRecentInteractionDateDimension",
+          "label" : "Most Recent Interaction Date Dimension",
+          "formulaExpression" : "case \r\n    when MostRecentInteractionTimestamp is null\r\n    then '-'\r\n    else string(MostRecentInteractionTimestamp)\r\nend",
+          "precision" : 10,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "FORMULA9" : {
+      "action" : "formula",
+      "sources" : [ "FORMULA15" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "UsedInLast30Days",
+          "label" : "Used in Last 30 Days",
+          "formulaExpression" : "case\r\n    when NewMostRecentTimestamp is null\r\n    then 'false'\r\n    \r\n    when datediff(now(), NewMostRecentTimestamp) <= 30\r\n    then 'true'\r\n    \r\n    else 'false'\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "FORMULA14" : {
+      "action" : "formula",
+      "sources" : [ "JOIN10" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "DATETIME",
+          "name" : "NewMostRecentTimestamp",
+          "label" : "New Most Recent Timestamp",
+          "formulaExpression" : "case \r\n    when \"Usage.TIMESTAMP_DERIVED\" is not null\r\n    and \"ActiveList.MostRecentInteractionTimestamp\" is null\r\n    then \"Usage.TIMESTAMP_DERIVED\"\r\n    \r\n    when \"Usage.TIMESTAMP_DERIVED\" is null\r\n    and \"ActiveList.MostRecentInteractionTimestamp\" is not null\r\n    then \"ActiveList.MostRecentInteractionTimestamp\"\r\n    \r\n    when \"Usage.TIMESTAMP_DERIVED\" is not null\r\n    and \"ActiveList.MostRecentInteractionTimestamp\" is not null\r\n    and \"Usage.TIMESTAMP_DERIVED\" > \"ActiveList.MostRecentInteractionTimestamp\"\r\n    then \"Usage.TIMESTAMP_DERIVED\"\r\n\r\n    when \"Usage.TIMESTAMP_DERIVED\" is not null\r\n    and \"ActiveList.MostRecentInteractionTimestamp\" is not null\r\n    and \"ActiveList.MostRecentInteractionTimestamp\" > \"Usage.TIMESTAMP_DERIVED\"\r\n    then \"ActiveList.MostRecentInteractionTimestamp\"\r\n\r\n    else\r\n    null\r\nend",
+          "format" : "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "FORMULA15" : {
+      "action" : "formula",
+      "sources" : [ "FORMULA14" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "UsageStatus",
+          "label" : "Usage Status",
+          "formulaExpression" : "case \r\n    when NewMostRecentTimestamp is null\r\n    then 'Never Used'\r\n    else 'Used At Least Once'\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "FORMULA8" : {
+      "action" : "formula",
+      "sources" : [ "FILTER1" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "TempRecordID",
+          "label" : "Temp Record ID",
+          "formulaExpression" : "--- this logic exists to keep from filling the output with \r\n--- home rows, because home doesn't have an ID\r\ncase \r\n    when \r\n    char_length(RECORD_ID) = 0\r\n    and contains(TYPE, 'home') = true\r\n    then 'homeID'\r\n    else RECORD_ID\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "LOAD_DATASET10" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "CLIENT_IP", "User.Country", "EVENT_TYPE", "User.City", "USER_ID", "REQUEST_ID", "URI", "ORGANIZATION_ID", "User.Division", "User.IsActive", "User.Department", "User.Profile.Name", "User.Username", "TIMESTAMP", "WAVE_SESSION_ID", "RECORD_ID", "TYPE", "User_IsActive", "USER_ID_DERIVED", "User_Name", "User_User_Role_Name", "User.Name", "SESSION_KEY", "VIEW_MODE", "User_Username", "TAB_ID", "URI_ID_DERIVED", "TIMESTAMP_DERIVED", "User.User.Role.Name", "LOGIN_KEY", "User_Profile_Name", "NUM_CLICKS", "NUM_SESSIONS", "WAVE_TIMESTAMP", "TOTAL_TIME", "CPU_TIME", "READ_TIME", "RUN_TIME" ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "WaveInteractionWithUsers",
+          "name" : "WaveInteractionWithUsers"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "LOAD_DATASET12" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "CLIENT_IP", "User.Country", "IS_MOBILE", "EVENT_TYPE", "User.City", "USER_ID", "REQUEST_ID", "SAVED_VIEW_ID", "URI", "ORGANIZATION_ID", "User.Division", "User.IsActive", "User.Department", "User.Profile.Name", "User.Username", "TIMESTAMP", "WAVE_SESSION_ID", "RECORD_ID", "TYPE", "User_IsActive", "USER_ID_DERIVED", "User_Name", "User_User_Role_Name", "IS_NEW", "User.Name", "SESSION_KEY", "PAGE_CONTEXT", "VIEW_MODE", "User_Username", "ANALYTICS_MODE", "PAGE_ID", "TAB_ID", "URI_ID_DERIVED", "TIMESTAMP_DERIVED", "User.User.Role.Name", "LOGIN_KEY", "User_Profile_Name", "REOPEN_COUNT", "WAVE_TIMESTAMP", "CPU_TIME", "RUN_TIME" ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "WaveChangeWithUsers",
+          "name" : "WaveChangeWithUsers"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "LOAD_DATASET13" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "Asset_Id", "Assets_Last_Modified_Date", "Is_Deleted", "Date_Deleted", "Asset_Name", "Asset_Type", "App_Name", "Assets_Last_Modified_By" ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Assets (Kyni API)",
+          "name" : "CrmaAnalytics__Assets_Kyni_API"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "APPEND2" : {
+      "action" : "appendV2",
+      "sources" : [ "LOAD_DATASET13", "FORMULA10" ],
+      "parameters" : {
+        "fieldMappings" : [ {
+          "top" : "Asset_Id",
+          "bottom" : "Id"
+        }, {
+          "top" : "Assets_Last_Modified_Date",
+          "bottom" : "LastModifiedDate"
+        }, {
+          "top" : "Is_Deleted",
+          "bottom" : "Is_Deleted"
+        }, {
+          "top" : "Asset_Name",
+          "bottom" : "Title"
+        }, {
+          "top" : "Asset_Type",
+          "bottom" : "Asset_Type"
+        }, {
+          "top" : "App_Name",
+          "bottom" : "FolderName"
+        }, {
+          "top" : "Assets_Last_Modified_By",
+          "bottom" : "LastModifiedById"
+        } ]
+      }
+    },
+    "OUTPUT0" : {
+      "action" : "save",
+      "sources" : [ "DROP_FIELDS3" ],
+      "parameters" : {
+        "fields" : [ ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Wave Interaction with Users (Kyni)",
+          "name" : "CrmaAnalytics__WaveInteractionWithUsers_Kyni",
+          "folderName" : "CrmaAnalytics__Analytics_Administrative_Tools_by_Kyni"
+        },
+        "measuresToCurrencies" : [ ]
+      }
+    },
+    "OUTPUT2" : {
+      "action" : "save",
+      "sources" : [ "DROP_FIELDS3_copy0" ],
+      "parameters" : {
+        "fields" : [ ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Wave Change with Users (Kyni)",
+          "name" : "CrmaAnalytics__WaveChangeWithUsers_Kyni",
+          "folderName" : "CrmaAnalytics__Analytics_Administrative_Tools_by_Kyni"
+        },
+        "measuresToCurrencies" : [ ]
+      }
+    },
+    "OUTPUT3" : {
+      "action" : "save",
+      "sources" : [ "REPLACE6" ],
+      "parameters" : {
+        "fields" : [ ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Assets (Kyni)",
+          "name" : "CrmaAnalytics__Assets_Kyni",
+          "folderName" : "CrmaAnalytics__Analytics_Administrative_Tools_by_Kyni"
+        },
+        "measuresToCurrencies" : [ ]
+      }
+    },
+    "DROP_FIELDS3" : {
+      "action" : "schema",
+      "sources" : [ "FORMULA12" ],
+      "parameters" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "MappedAsset.Asset_Id", "MappedAsset.Asset_Type", "MappedAsset.Is_Deleted", "MappedAsset.Date_Deleted", "IsMostRecentInteractionForID" ]
+        }
+      }
+    },
+    "LOAD_DATASET15" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "Id", "Name" ],
+        "dataset" : {
+          "type" : "connectedDataset",
+          "label" : "User",
+          "connectionName" : "SFDC_LOCAL",
+          "sourceObjectName" : "User"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "JOIN9" : {
+      "action" : "join",
+      "sources" : [ "FORMULA9", "LOAD_DATASET15" ],
+      "schema" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "LastModifiedUser.Id" ]
+        }
+      },
+      "parameters" : {
+        "joinType" : "LOOKUP",
+        "leftKeys" : [ "Assets_Last_Modified_By" ],
+        "rightQualifier" : "LastModifiedUser",
+        "rightKeys" : [ "Id" ]
+      }
+    },
+    "DROP_FIELDS3_copy0" : {
+      "action" : "schema",
+      "sources" : [ "FORMULA13" ],
+      "parameters" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "MappedAsset.Asset_Id", "MappedAsset.Asset_Type", "MappedAsset.Is_Deleted", "MappedAsset.Date_Deleted", "IsMostRecentInteractionForID" ]
+        }
+      }
+    },
+    "JOIN10" : {
+      "action" : "join",
+      "sources" : [ "JOIN11", "FORMULA8" ],
+      "schema" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "Usage.CLIENT_IP", "Usage.User.Country", "Usage.EVENT_TYPE", "Usage.User.City", "Usage.USER_ID", "Usage.REQUEST_ID", "Usage.URI", "Usage.ORGANIZATION_ID", "Usage.User.Division", "Usage.User.IsActive", "Usage.User.Department", "Usage.User.Profile.Name", "Usage.User.Username", "Usage.TIMESTAMP", "Usage.WAVE_SESSION_ID", "Usage.RECORD_ID", "Usage.TYPE", "Usage.User_IsActive", "Usage.USER_ID_DERIVED", "Usage.User_Name", "Usage.User_User_Role_Name", "Usage.User.Name", "Usage.SESSION_KEY", "Usage.VIEW_MODE", "Usage.User_Username", "Usage.TAB_ID", "Usage.URI_ID_DERIVED", "Usage.User.User.Role.Name", "Usage.LOGIN_KEY", "Usage.User_Profile_Name", "Usage.NUM_CLICKS", "Usage.NUM_SESSIONS", "Usage.WAVE_TIMESTAMP", "Usage.TOTAL_TIME", "Usage.CPU_TIME", "Usage.READ_TIME", "Usage.RUN_TIME", "Usage.MappedAsset.Asset_Id", "Usage.MappedAsset.Is_Deleted", "Usage.MappedAsset.Date_Deleted", "Usage.MappedAsset.Asset_Type", "Usage.IsMostRecentInteractionForID", "Usage.MappedAsset.Asset_Name", "Usage.IsUnmapped", "Usage.TempRecordID" ]
+        }
+      },
+      "parameters" : {
+        "joinType" : "LOOKUP",
+        "leftKeys" : [ "Asset_Id" ],
+        "rightQualifier" : "Usage",
+        "rightKeys" : [ "MappedAsset.Asset_Id" ]
+      }
+    },
+    "LOAD_DATASET16" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "MostRecentInteractionTimestamp", "AssetID" ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Assets (Kyni)",
+          "name" : "CrmaAnalytics__Assets_Kyni"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "JOIN11" : {
+      "action" : "join",
+      "sources" : [ "LOAD_DATASET13", "LOAD_DATASET16" ],
+      "schema" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "ActiveList.Assets_Last_Modified_Date", "ActiveList.Is_Deleted", "ActiveList.LastModifiedUser.Name", "ActiveList.Date_Deleted", "ActiveList.Asset_Type", "ActiveList.AssetID", "ActiveList.AssetName", "ActiveList.Assets_Last_Modified_By", "ActiveList.AppName" ]
+        }
+      },
+      "parameters" : {
+        "joinType" : "LOOKUP",
+        "leftKeys" : [ "Asset_Id" ],
+        "rightQualifier" : "ActiveList",
+        "rightKeys" : [ "AssetID" ]
+      }
+    }
+  },
+  "ui" : {
+    "nodes" : {
+      "TRANSFORM2" : {
+        "label" : "Clean up Enriched User fields",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 672,
+        "left" : 532.4,
+        "graph" : {
+          "FORMULA2" : {
+            "label" : "Calculate Is Most Recent Interaction For ID"
+          },
+          "REPLACE3" : {
+            "parameters" : {
+              "type" : "REPLACE_UI"
+            },
+            "label" : "Replace"
+          },
+          "FORMULA12" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Set Is Unmapped"
+          }
+        },
+        "connectors" : [ {
+          "source" : "FORMULA2",
+          "target" : "REPLACE3"
+        }, {
+          "source" : "REPLACE3",
+          "target" : "FORMULA12"
+        } ]
+      },
+      "TRANSFORM2_copy0_copy0" : {
+        "label" : "Clean up Enriched User fields",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 811.4,
+        "left" : 532,
+        "graph" : {
+          "REPLACE5" : {
+            "parameters" : {
+              "type" : "REPLACE_UI"
+            },
+            "label" : "Replace"
+          },
+          "FORMULA13" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Set Is Unmapped"
+          }
+        },
+        "connectors" : [ {
+          "source" : "REPLACE5",
+          "target" : "FORMULA13"
+        } ]
+      },
+      "JOIN5" : {
+        "label" : "Join Asset Name to Id",
+        "description" : "",
+        "type" : "JOIN",
+        "top" : 672,
+        "left" : 392.4
+      },
+      "JOIN7" : {
+        "label" : "Join Asset Name to Id",
+        "description" : "",
+        "type" : "JOIN",
+        "top" : 812.5,
+        "left" : 392
+      },
+      "TRANSFORM3" : {
+        "label" : "Compute Mapped Names Fields",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 672,
+        "left" : 252.39999999999998,
+        "graph" : {
+          "EDIT_ATTRIBUTES1" : {
+            "label" : "Edit Attributes"
+          }
+        },
+        "connectors" : [ ]
+      },
+      "LOAD_DATASET7" : {
+        "label" : "Dashboard",
+        "type" : "LOAD_DATASET",
+        "top" : 952.1,
+        "left" : 112,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "TRANSFORM4" : {
+        "label" : "Add interim fields",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 951.9,
+        "left" : 251.89999999999998,
+        "graph" : {
+          "FORMULA1" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Set Asset_Type"
+          },
+          "FORMULA10" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Set Is Deleted"
+          }
+        },
+        "connectors" : [ {
+          "source" : "FORMULA1",
+          "target" : "FORMULA10"
+        } ]
+      },
+      "FILTER1" : {
+        "label" : "Filter to Most Recent Usage",
+        "description" : "",
+        "type" : "FILTER",
+        "top" : 532,
+        "left" : 532
+      },
+      "TRANSFORM9" : {
+        "label" : "Drop Columns & Edit Attributes",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 252.2,
+        "left" : 951.9,
+        "graph" : {
+          "DROP_FIELDS4" : {
+            "label" : "Drop Columns"
+          },
+          "EDIT_ATTRIBUTES2" : {
+            "label" : "Edit Attributes"
+          },
+          "EDIT_ATTRIBUTES3" : {
+            "label" : "Edit Attributes"
+          },
+          "EDIT_ATTRIBUTES4" : {
+            "label" : "Edit Attributes"
+          },
+          "EDIT_ATTRIBUTES5" : {
+            "label" : "Edit Attributes"
+          },
+          "EDIT_ATTRIBUTES6" : {
+            "label" : "Edit Attributes"
+          },
+          "EDIT_ATTRIBUTES7" : {
+            "label" : "Edit Attributes"
+          },
+          "REPLACE6" : {
+            "parameters" : {
+              "type" : "REPLACE_UI"
+            },
+            "label" : "Replace"
+          },
+          "FORMULA16" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate Most Recent Interaction Date Dimension"
+          }
+        },
+        "connectors" : [ {
+          "source" : "DROP_FIELDS4",
+          "target" : "EDIT_ATTRIBUTES2"
+        }, {
+          "source" : "EDIT_ATTRIBUTES2",
+          "target" : "EDIT_ATTRIBUTES3"
+        }, {
+          "source" : "EDIT_ATTRIBUTES3",
+          "target" : "EDIT_ATTRIBUTES4"
+        }, {
+          "source" : "EDIT_ATTRIBUTES4",
+          "target" : "EDIT_ATTRIBUTES5"
+        }, {
+          "source" : "EDIT_ATTRIBUTES5",
+          "target" : "EDIT_ATTRIBUTES6"
+        }, {
+          "source" : "EDIT_ATTRIBUTES7",
+          "target" : "REPLACE6"
+        }, {
+          "source" : "FORMULA16",
+          "target" : "EDIT_ATTRIBUTES7"
+        }, {
+          "source" : "EDIT_ATTRIBUTES6",
+          "target" : "FORMULA16"
+        } ]
+      },
+      "TRANSFORM10" : {
+        "label" : "Calculate Usage Status",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 252.10000000000002,
+        "left" : 671.9,
+        "graph" : {
+          "FORMULA9" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate Used in Last 30 Days"
+          },
+          "FORMULA14" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate New Most Recent Timestamp"
+          },
+          "FORMULA15" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate Usage Status"
+          }
+        },
+        "connectors" : [ {
+          "source" : "FORMULA15",
+          "target" : "FORMULA9"
+        }, {
+          "source" : "FORMULA14",
+          "target" : "FORMULA15"
+        } ]
+      },
+      "TRANSFORM11" : {
+        "label" : "Check for Home ID",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 392.1,
+        "left" : 531.9,
+        "graph" : {
+          "FORMULA8" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate Temp Record ID"
+          }
+        },
+        "connectors" : [ ]
+      },
+      "LOAD_DATASET10" : {
+        "label" : "WaveInteractionWithUsers",
+        "type" : "LOAD_DATASET",
+        "top" : 532,
+        "left" : 392.4,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "LOAD_DATASET12" : {
+        "label" : "WaveChangeWithUsers",
+        "type" : "LOAD_DATASET",
+        "top" : 952,
+        "left" : 392,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "LOAD_DATASET13" : {
+        "label" : "Assets (Kyni API)",
+        "type" : "LOAD_DATASET",
+        "top" : 252.2,
+        "left" : 112.19999999999999,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "APPEND2" : {
+        "label" : "Append Lighting Dashboards to Assets",
+        "description" : "",
+        "type" : "APPEND",
+        "top" : 812.1,
+        "left" : 252
+      },
+      "OUTPUT0" : {
+        "label" : "Wave Interaction with Users (Kyni)",
+        "description" : "",
+        "type" : "OUTPUT",
+        "top" : 672,
+        "left" : 812.4
+      },
+      "OUTPUT2" : {
+        "label" : "Wave Change with Users (Kyni)",
+        "description" : "",
+        "type" : "OUTPUT",
+        "top" : 811.9,
+        "left" : 812.2
+      },
+      "OUTPUT3" : {
+        "label" : "Assets (Kyni)",
+        "description" : "",
+        "type" : "OUTPUT",
+        "top" : 252.3,
+        "left" : 1091.9
+      },
+      "TRANSFORM12" : {
+        "label" : "Drop Columns",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 672,
+        "left" : 672.4,
+        "graph" : {
+          "DROP_FIELDS3" : {
+            "label" : "Drop Columns"
+          }
+        },
+        "connectors" : [ ]
+      },
+      "LOAD_DATASET15" : {
+        "label" : "User",
+        "type" : "LOAD_DATASET",
+        "top" : 392.2,
+        "left" : 811.9,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "JOIN9" : {
+        "label" : "Join Last Modified User to Assets",
+        "description" : "",
+        "type" : "JOIN",
+        "top" : 252.2,
+        "left" : 811.9
+      },
+      "TRANSFORM12_copy0" : {
+        "label" : "Drop Columns Copy",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 812.4,
+        "left" : 672.1,
+        "graph" : {
+          "DROP_FIELDS3_copy0" : {
+            "label" : "Drop Columns"
+          }
+        },
+        "connectors" : [ ]
+      },
+      "JOIN10" : {
+        "label" : "Join Most Recent Entries to Assets",
+        "description" : "",
+        "type" : "JOIN",
+        "top" : 252.10000000000002,
+        "left" : 531.9
+      },
+      "LOAD_DATASET16" : {
+        "label" : "Assets (Kyni)",
+        "type" : "LOAD_DATASET",
+        "top" : 392.2,
+        "left" : 252.2,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "JOIN11" : {
+        "label" : "Join Active List to Master List",
+        "description" : "",
+        "type" : "JOIN",
+        "top" : 252.2,
+        "left" : 252.2
+      }
+    },
+    "connectors" : [ {
+      "source" : "JOIN11",
+      "target" : "JOIN10"
+    }, {
+      "source" : "LOAD_DATASET13",
+      "target" : "APPEND2"
+    }, {
+      "source" : "TRANSFORM10",
+      "target" : "JOIN9"
+    }, {
+      "source" : "LOAD_DATASET10",
+      "target" : "JOIN5"
+    }, {
+      "source" : "LOAD_DATASET12",
+      "target" : "JOIN7"
+    }, {
+      "source" : "JOIN5",
+      "target" : "TRANSFORM2"
+    }, {
+      "source" : "JOIN7",
+      "target" : "TRANSFORM2_copy0_copy0"
+    }, {
+      "source" : "TRANSFORM3",
+      "target" : "JOIN5"
+    }, {
+      "source" : "LOAD_DATASET7",
+      "target" : "TRANSFORM4"
+    }, {
+      "source" : "TRANSFORM2",
+      "target" : "FILTER1"
+    }, {
+      "source" : "FILTER1",
+      "target" : "TRANSFORM11"
+    }, {
+      "source" : "TRANSFORM4",
+      "target" : "APPEND2"
+    }, {
+      "source" : "APPEND2",
+      "target" : "TRANSFORM3"
+    }, {
+      "source" : "APPEND2",
+      "target" : "JOIN7"
+    }, {
+      "source" : "TRANSFORM12",
+      "target" : "OUTPUT0"
+    }, {
+      "source" : "TRANSFORM2",
+      "target" : "TRANSFORM12"
+    }, {
+      "source" : "LOAD_DATASET15",
+      "target" : "JOIN9"
+    }, {
+      "source" : "TRANSFORM2_copy0_copy0",
+      "target" : "TRANSFORM12_copy0"
+    }, {
+      "source" : "TRANSFORM12_copy0",
+      "target" : "OUTPUT2"
+    }, {
+      "source" : "TRANSFORM9",
+      "target" : "OUTPUT3"
+    }, {
+      "source" : "TRANSFORM11",
+      "target" : "JOIN10"
+    }, {
+      "source" : "JOIN10",
+      "target" : "TRANSFORM10"
+    }, {
+      "source" : "LOAD_DATASET13",
+      "target" : "JOIN11"
+    }, {
+      "source" : "LOAD_DATASET16",
+      "target" : "JOIN11"
+    }, {
+      "source" : "JOIN9",
+      "target" : "TRANSFORM9"
+    } ],
+    "hiddenColumns" : [ ]
+  },
+  "runMode" : "full"
+}

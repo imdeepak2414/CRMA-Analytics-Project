@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Derived_In_Object__c</fullName>
+    <label>Derived In Object</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Derived</fullName>
+                <default>false</default>
+                <label>Derived</label>
+            </value>
+            <value>
+                <fullName>Replace</fullName>
+                <default>false</default>
+                <label>Replace</label>
+            </value>
+            <value>
+                <fullName>Edit Label/Format</fullName>
+                <default>false</default>
+                <label>Edit Label/Format</label>
+            </value>
+            <value>
+                <fullName>Pass Through</fullName>
+                <default>false</default>
+                <label>Pass Through</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

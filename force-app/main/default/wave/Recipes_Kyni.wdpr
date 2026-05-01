@@ -1,0 +1,426 @@
+{
+  "version" : "66.0",
+  "nodes" : {
+    "LOAD_DATASET0" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "Days_Run_On_MV", "Schedule_Mode", "Run_Every", "Last_Updated", "Stop_At_Time", "Specific_Dates", "External_Connection_Syncs", "Last_Update_Type", "Specific_Dates_MV", "Start_At_Time", "Relative_Date", "Days_Run_On", "Type", "Local_Connection_Syncs", "Run_Schedule_After_ID", "Stop_Schedule_At_Specific_Time", "Schedule_By", "Last_Updated_By_Id", "Run_Schedule_After_ID_MV", "Recipe_Name", "Recipe_Id" ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Recipe Schedules (Kyni API)",
+          "name" : "CrmaAnalytics__Recipe_Schedules_Kyni_API"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "LOAD_DATASET1" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "Username", "Name", "Id" ],
+        "dataset" : {
+          "type" : "connectedDataset",
+          "label" : "User",
+          "connectionName" : "SFDC_LOCAL",
+          "sourceObjectName" : "User"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "JOIN0" : {
+      "action" : "join",
+      "sources" : [ "JOIN1", "LOAD_DATASET1" ],
+      "schema" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "LastUpdateUser.Id", "LastUpdateUser.Username" ]
+        }
+      },
+      "parameters" : {
+        "joinType" : "LOOKUP",
+        "leftKeys" : [ "Last_Updated_By_Id" ],
+        "rightQualifier" : "LastUpdateUser",
+        "rightKeys" : [ "Id" ]
+      }
+    },
+    "OUTPUT0" : {
+      "action" : "save",
+      "sources" : [ "DROP_FIELDS0" ],
+      "parameters" : {
+        "fields" : [ ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Recipes (Kyni)",
+          "name" : "CrmaAnalytics__RecipeSchedules_Kyni",
+          "folderName" : "CrmaAnalytics__Analytics_Administrative_Tools_by_Kyni"
+        },
+        "measuresToCurrencies" : [ ]
+      }
+    },
+    "EDIT_ATTRIBUTES0" : {
+      "action" : "schema",
+      "sources" : [ "BUCKET0" ],
+      "parameters" : {
+        "fields" : [ {
+          "name" : "LastUpdateUser.Name",
+          "newProperties" : {
+            "label" : "Last Update User Name",
+            "name" : "LastUpdateUser.Name"
+          }
+        } ]
+      }
+    },
+    "DROP_FIELDS0" : {
+      "action" : "schema",
+      "sources" : [ "EDIT_ATTRIBUTES0" ],
+      "parameters" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "FirstAssetID.Asset_Name", "FirstScheduleAfterID", "RunAfterStringDatasets", "RunAfterStringConnections", "Days_Run_On", "Specific_Dates", "Relative_Date", "Run_Schedule_After_ID_MV", "Schedule_By", "Last_Updated_By_Id", "External_Connection_Syncs", "Local_Connection_Syncs", "Run_Schedule_After_ID", "Recipe_Id", "Specific_Dates_MV", "Days_Run_On_MV" ]
+        }
+      }
+    },
+    "LOAD_DATASET2" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "Asset_Id", "Asset_Name" ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Assets (Kyni API)",
+          "name" : "CrmaAnalytics__Assets_Kyni_API"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "FORMULA0" : {
+      "action" : "formula",
+      "sources" : [ "JOIN0" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "RunAfterStringDatasets",
+          "label" : "Run After String Datasets",
+          "formulaExpression" : "case\r\n    when contains(Run_Schedule_After_ID, ';') = true\r\n    then concat(\"FirstAssetID.Asset_Name\", ' and others')\r\n    else \"FirstAssetID.Asset_Name\"\r\nend\r\n\r\n",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "FORMULA2" : {
+      "action" : "formula",
+      "sources" : [ "FORMULA0" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "RunAfterStringConnections",
+          "label" : "Run After String Connections",
+          "formulaExpression" : "case \r\n    when Local_Connection_Syncs = 'true'\r\n    and External_Connection_Syncs = 'true'\r\n    then 'Local Connection, External Connection'\r\n    \r\n    when Local_Connection_Syncs = 'true'\r\n    then 'Local Connection'\r\n\r\n    when External_Connection_Syncs = 'true'\r\n    then 'External Communication'\r\n\r\n    else ''\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "FORMULA3" : {
+      "action" : "formula",
+      "sources" : [ "FORMULA2" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Run_Schedule_After_Name",
+          "label" : "Run Schedule After Name",
+          "formulaExpression" : "case \r\n    when char_length(RunAfterStringConnections) > 0\r\n    and char_length(RunAfterStringDatasets) > 0\r\n    then concat(RunAfterStringConnections, ', ', RunAfterStringDatasets)\r\n\r\n    when char_length(RunAfterStringConnections) > 0\r\n    then RunAfterStringConnections\r\n\r\n    when char_length(RunAfterStringDatasets) > 0\r\n    then RunAfterStringDatasets\r\n\r\n    else ''\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "FORMULA4" : {
+      "action" : "formula",
+      "sources" : [ "FORMULA3" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Days_Run_On_Unified",
+          "label" : "Days Run On (Unified)",
+          "formulaExpression" : "case \r\n    when char_length(Days_Run_On) > 0\r\n    then Days_Run_On\r\n    \r\n    when char_length(Specific_Dates) > 0\r\n    then Specific_Dates\r\n\r\n    when char_length(Relative_Date) > 0\r\n    then Relative_Date\r\n\r\n    else '-'\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "BUCKET0" : {
+      "action" : "bucketV2",
+      "sources" : [ "FORMULA4" ],
+      "parameters" : {
+        "buckets" : [ {
+          "value" : "Minute",
+          "terms" : [ {
+            "operator" : "EQUAL",
+            "opType" : "TEXT",
+            "operands" : [ "minutely" ]
+          } ]
+        }, {
+          "value" : "Hour",
+          "terms" : [ {
+            "operator" : "EQUAL",
+            "opType" : "TEXT",
+            "operands" : [ "hourly" ]
+          } ]
+        }, {
+          "value" : "Week",
+          "terms" : [ {
+            "operator" : "EQUAL",
+            "opType" : "TEXT",
+            "operands" : [ "weekly" ]
+          } ]
+        }, {
+          "value" : "Month - Specific Days",
+          "terms" : [ {
+            "operator" : "EQUAL",
+            "opType" : "TEXT",
+            "operands" : [ "monthly" ]
+          } ]
+        }, {
+          "value" : "Month - Relative Days",
+          "terms" : [ {
+            "operator" : "EQUAL",
+            "opType" : "TEXT",
+            "operands" : [ "monthlyrelative" ]
+          } ]
+        }, {
+          "value" : "Event",
+          "terms" : [ {
+            "operator" : "EQUAL",
+            "opType" : "TEXT",
+            "operands" : [ "event" ]
+          } ]
+        } ],
+        "passthroughEnabled" : true,
+        "multiValueResult" : false,
+        "sourceField" : "Schedule_By",
+        "targetField" : {
+          "name" : "Schedule_By_bucket",
+          "label" : "Schedule By Bucket"
+        }
+      }
+    },
+    "FORMULA1" : {
+      "action" : "formula",
+      "sources" : [ "LOAD_DATASET0" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "FirstScheduleAfterID",
+          "label" : "First Schedule After ID",
+          "formulaExpression" : "case \r\n    when instr(Run_Schedule_After_ID, ';') > 0\r\n    then substr(Run_Schedule_After_ID, 0, instr(Run_Schedule_After_ID, ';')-1)\r\n    \r\n    when char_length(Run_Schedule_After_ID) > 0\r\n    then Run_Schedule_After_ID\r\n\r\n    else ''\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "JOIN1" : {
+      "action" : "join",
+      "sources" : [ "FORMULA1", "LOAD_DATASET2" ],
+      "schema" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "FirstAssetID.Asset_Id" ]
+        }
+      },
+      "parameters" : {
+        "joinType" : "LOOKUP",
+        "leftKeys" : [ "FirstScheduleAfterID" ],
+        "rightQualifier" : "FirstAssetID",
+        "rightKeys" : [ "Asset_Id" ]
+      }
+    }
+  },
+  "ui" : {
+    "nodes" : {
+      "LOAD_DATASET0" : {
+        "label" : "Recipe Schedules (Kyni API)",
+        "type" : "LOAD_DATASET",
+        "top" : 112,
+        "left" : 112,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "LOAD_DATASET1" : {
+        "label" : "User",
+        "type" : "LOAD_DATASET",
+        "top" : 252,
+        "left" : 532,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "JOIN0" : {
+        "label" : "Join Last Updated User to Recipe Schedules",
+        "description" : "",
+        "type" : "JOIN",
+        "top" : 113.1,
+        "left" : 532.1
+      },
+      "OUTPUT0" : {
+        "label" : "Recipes (Kyni)",
+        "description" : "",
+        "type" : "OUTPUT",
+        "top" : 112.30000000000001,
+        "left" : 951.6
+      },
+      "TRANSFORM0" : {
+        "label" : "Edit Attributes & Drop Columns",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 112.30000000000001,
+        "left" : 811.6,
+        "graph" : {
+          "EDIT_ATTRIBUTES0" : {
+            "label" : "Edit Attributes"
+          },
+          "DROP_FIELDS0" : {
+            "label" : "Drop Columns"
+          }
+        },
+        "connectors" : [ {
+          "source" : "EDIT_ATTRIBUTES0",
+          "target" : "DROP_FIELDS0"
+        } ]
+      },
+      "LOAD_DATASET2" : {
+        "label" : "Assets (Kyni API)",
+        "type" : "LOAD_DATASET",
+        "top" : 252,
+        "left" : 391.7,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "TRANSFORM1" : {
+        "label" : "Derive Fields",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 112.1,
+        "left" : 671.6,
+        "graph" : {
+          "FORMULA0" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate Run After String Datasets"
+          },
+          "FORMULA2" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate Run After String Connections"
+          },
+          "FORMULA3" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate Run Schedule After Name"
+          },
+          "FORMULA4" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate Days Run On (Unified)"
+          },
+          "BUCKET0" : {
+            "label" : "Bucket"
+          }
+        },
+        "connectors" : [ {
+          "source" : "FORMULA2",
+          "target" : "FORMULA3"
+        }, {
+          "source" : "FORMULA3",
+          "target" : "FORMULA4"
+        }, {
+          "source" : "FORMULA4",
+          "target" : "BUCKET0"
+        }, {
+          "source" : "FORMULA0",
+          "target" : "FORMULA2"
+        } ]
+      },
+      "TRANSFORM2" : {
+        "label" : "Get First ID",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 112,
+        "left" : 251.7,
+        "graph" : {
+          "FORMULA1" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate First Schedule After ID"
+          }
+        },
+        "connectors" : [ ]
+      },
+      "JOIN1" : {
+        "label" : "Join Asset Names to Recipe Schedules",
+        "description" : "",
+        "type" : "JOIN",
+        "top" : 112.19999999999999,
+        "left" : 392
+      }
+    },
+    "connectors" : [ {
+      "source" : "JOIN1",
+      "target" : "JOIN0"
+    }, {
+      "source" : "LOAD_DATASET1",
+      "target" : "JOIN0"
+    }, {
+      "source" : "TRANSFORM0",
+      "target" : "OUTPUT0"
+    }, {
+      "source" : "TRANSFORM1",
+      "target" : "TRANSFORM0"
+    }, {
+      "source" : "LOAD_DATASET0",
+      "target" : "TRANSFORM2"
+    }, {
+      "source" : "JOIN0",
+      "target" : "TRANSFORM1"
+    }, {
+      "source" : "TRANSFORM2",
+      "target" : "JOIN1"
+    }, {
+      "source" : "LOAD_DATASET2",
+      "target" : "JOIN1"
+    } ],
+    "hiddenColumns" : [ ]
+  },
+  "runMode" : "full"
+}

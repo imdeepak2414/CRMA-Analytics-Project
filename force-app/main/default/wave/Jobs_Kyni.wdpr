@@ -1,0 +1,266 @@
+{
+  "version" : "66.0",
+  "nodes" : {
+    "LOAD_DATASET0" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "Origin", "Status", "Started", "Recipe_Name", "Job_Id", "Recipe_Id", "Wait_Time_In_Minutes", "Duration_In_Minutes" ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Job History (Kyni API)",
+          "name" : "CrmaAnalytics__Job_History_Kyni_API"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "OUTPUT0" : {
+      "action" : "save",
+      "sources" : [ "DROP_FIELDS0" ],
+      "parameters" : {
+        "fields" : [ ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Jobs (Kyni)",
+          "name" : "CrmaAnalytics__Jobs_Kyni",
+          "folderName" : "CrmaAnalytics__Analytics_Administrative_Tools_by_Kyni"
+        },
+        "measuresToCurrencies" : [ ]
+      }
+    },
+    "LOAD_DATASET1" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "Origin", "Status", "Started", "Recipe_Name", "Job_Id", "Recipe_Id", "Wait_Time_In_Minutes", "Duration_In_Minutes", "Type" ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Jobs (Kyni)",
+          "name" : "CrmaAnalytics__Jobs_Kyni"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "APPEND0" : {
+      "action" : "appendV2",
+      "sources" : [ "FORMULA1", "LOAD_DATASET1" ],
+      "parameters" : {
+        "fieldMappings" : [ {
+          "top" : "Origin",
+          "bottom" : "Origin"
+        }, {
+          "top" : "Status",
+          "bottom" : "Status"
+        }, {
+          "top" : "Started",
+          "bottom" : "Started"
+        }, {
+          "top" : "Recipe_Name",
+          "bottom" : "Recipe_Name"
+        }, {
+          "top" : "Job_Id",
+          "bottom" : "Job_Id"
+        }, {
+          "top" : "Recipe_Id",
+          "bottom" : "Recipe_Id"
+        }, {
+          "top" : "Wait_Time_In_Minutes",
+          "bottom" : "Wait_Time_In_Minutes"
+        }, {
+          "top" : "Duration_In_Minutes",
+          "bottom" : "Duration_In_Minutes"
+        }, {
+          "top" : "Type",
+          "bottom" : "Type"
+        } ]
+      }
+    },
+    "FORMULA0" : {
+      "action" : "computeRelative",
+      "sources" : [ "APPEND0" ],
+      "parameters" : {
+        "partitionBy" : [ "Job_Id" ],
+        "orderBy" : [ {
+          "fieldName" : "Started",
+          "direction" : "ASC"
+        } ],
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "IsDuplicate",
+          "label" : "Is Duplicate",
+          "formulaExpression" : "case \r\n    when lag(Job_Id) is not null\r\n    then 'true'\r\n    else 'false'\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "FILTER0" : {
+      "action" : "filter",
+      "sources" : [ "FORMULA0" ],
+      "parameters" : {
+        "filterExpressions" : [ {
+          "type" : "TEXT",
+          "field" : "IsDuplicate",
+          "operator" : "EQUAL",
+          "operands" : [ "false" ]
+        }, {
+          "type" : "DATETIME",
+          "field" : "Started",
+          "operator" : "IN_RANGE",
+          "operands" : [ {
+            "argument" : -365,
+            "type" : "N_DAYS"
+          }, {
+            "argument" : 0,
+            "type" : "N_DAYS"
+          } ]
+        } ]
+      }
+    },
+    "FORMULA1" : {
+      "action" : "formula",
+      "sources" : [ "LOAD_DATASET0" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Type",
+          "label" : "Type",
+          "formulaExpression" : "case \r\n    when endsWith(Origin, '_recipe')\r\n    then 'Recipe'\r\n    else 'Other'\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "DROP_FIELDS0" : {
+      "action" : "schema",
+      "sources" : [ "FILTER0" ],
+      "parameters" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "IsDuplicate" ]
+        }
+      }
+    }
+  },
+  "ui" : {
+    "nodes" : {
+      "LOAD_DATASET0" : {
+        "label" : "Job History (Kyni API)",
+        "type" : "LOAD_DATASET",
+        "top" : 112,
+        "left" : 112,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "OUTPUT0" : {
+        "label" : "Jobs (Kyni)",
+        "description" : "",
+        "type" : "OUTPUT",
+        "top" : 112.19999999999999,
+        "left" : 950.7
+      },
+      "LOAD_DATASET1" : {
+        "label" : "Jobs (Kyni)",
+        "type" : "LOAD_DATASET",
+        "top" : 252.2,
+        "left" : 393.4,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "APPEND0" : {
+        "label" : "Append Existing and New",
+        "description" : "",
+        "type" : "APPEND",
+        "top" : 112.19999999999999,
+        "left" : 393.4
+      },
+      "TRANSFORM0" : {
+        "label" : "Find Duplicates",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 112.19999999999999,
+        "left" : 533.4,
+        "graph" : {
+          "FORMULA0" : {
+            "label" : "Calculate Is Duplicate"
+          }
+        },
+        "connectors" : [ ]
+      },
+      "FILTER0" : {
+        "label" : "Remove Duplicates and Anything Older Than 1 Year",
+        "description" : "",
+        "type" : "FILTER",
+        "top" : 112.19999999999999,
+        "left" : 673.4
+      },
+      "TRANSFORM1" : {
+        "label" : "Derive Fields",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 112,
+        "left" : 252,
+        "graph" : {
+          "FORMULA1" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate Type"
+          }
+        },
+        "connectors" : [ ]
+      },
+      "TRANSFORM2" : {
+        "label" : "Drop Fields",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 112,
+        "left" : 812,
+        "graph" : {
+          "DROP_FIELDS0" : {
+            "label" : "Drop Columns"
+          }
+        },
+        "connectors" : [ ]
+      }
+    },
+    "connectors" : [ {
+      "source" : "TRANSFORM1",
+      "target" : "APPEND0"
+    }, {
+      "source" : "LOAD_DATASET1",
+      "target" : "APPEND0"
+    }, {
+      "source" : "TRANSFORM2",
+      "target" : "OUTPUT0"
+    }, {
+      "source" : "APPEND0",
+      "target" : "TRANSFORM0"
+    }, {
+      "source" : "TRANSFORM0",
+      "target" : "FILTER0"
+    }, {
+      "source" : "LOAD_DATASET0",
+      "target" : "TRANSFORM1"
+    }, {
+      "source" : "FILTER0",
+      "target" : "TRANSFORM2"
+    } ],
+    "hiddenColumns" : [ ]
+  },
+  "runMode" : "full"
+}

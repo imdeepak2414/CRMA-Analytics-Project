@@ -1,0 +1,688 @@
+{
+  "version" : "66.0",
+  "nodes" : {
+    "LOAD_DATASET1" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "Field_Deleted", "Derived_In_Object", "Last_Updated", "Field_Human_Readable_Name", "Field_Type", "Recipe_Human_Readable_Name", "Dataset_Human_Readable_Name", "Dataset_API_Name", "Logic", "Source_Object", "Field_API_Name", "Recipe_API_Name" ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Field Inventory (Kyni API)",
+          "name" : "CrmaAnalytics__Field_Inventory_Kyni_API"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "JOIN0" : {
+      "action" : "join",
+      "sources" : [ "LOAD_DATASET1", "LOAD_DATASET2" ],
+      "schema" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "BD.Dataset_API_Name", "BD.Field_API_Name" ]
+        }
+      },
+      "parameters" : {
+        "joinType" : "LOOKUP",
+        "leftKeys" : [ "Dataset_API_Name", "Field_API_Name" ],
+        "rightQualifier" : "BD",
+        "rightKeys" : [ "Dataset_API_Name", "Field_API_Name" ]
+      }
+    },
+    "OUTPUT0" : {
+      "action" : "save",
+      "sources" : [ "FORMULA4" ],
+      "parameters" : {
+        "fields" : [ ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Field Inventory (Kyni)",
+          "name" : "CrmaAnalytics__Field_Inventory_Kyni",
+          "folderName" : "CrmaAnalytics__Analytics_Administrative_Tools_by_Kyni"
+        },
+        "measuresToCurrencies" : [ ]
+      }
+    },
+    "EDIT_ATTRIBUTES0" : {
+      "action" : "schema",
+      "sources" : [ "JOIN2" ],
+      "parameters" : {
+        "fields" : [ {
+          "name" : "BD.Business_Description",
+          "newProperties" : {
+            "label" : "Business Description",
+            "name" : "Business_Description"
+          }
+        } ]
+      }
+    },
+    "REPLACE0" : {
+      "action" : "formula",
+      "sources" : [ "EDIT_ATTRIBUTES0" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "Dataset_Human_Readable_Name_replace",
+          "newProperties" : {
+            "name" : "Dataset_Human_Readable_Name"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "Dataset_Human_Readable_Name" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Dataset_Human_Readable_Name_replace",
+          "label" : "Dataset Human Readable Name",
+          "formulaExpression" : "coalesce(Dataset_Human_Readable_Name, null, '-')",
+          "precision" : 255
+        } ]
+      }
+    },
+    "REPLACE1" : {
+      "action" : "formula",
+      "sources" : [ "REPLACE0" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "Field_Human_Readable_Name_replace",
+          "newProperties" : {
+            "name" : "Field_Human_Readable_Name"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "Field_Human_Readable_Name" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Field_Human_Readable_Name_replace",
+          "label" : "Field Human Readable Name",
+          "formulaExpression" : "coalesce(Field_Human_Readable_Name, null, '-')",
+          "precision" : 255
+        } ]
+      }
+    },
+    "REPLACE2" : {
+      "action" : "formula",
+      "sources" : [ "REPLACE1" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "Recipe_Human_Readable_Name_replace",
+          "newProperties" : {
+            "name" : "Recipe_Human_Readable_Name"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "Recipe_Human_Readable_Name" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Recipe_Human_Readable_Name_replace",
+          "label" : "Recipe Human Readable Name",
+          "formulaExpression" : "coalesce(Recipe_Human_Readable_Name, null, '-')",
+          "precision" : 255
+        } ]
+      }
+    },
+    "REPLACE3" : {
+      "action" : "formula",
+      "sources" : [ "REPLACE2" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "Field_Type_replace",
+          "newProperties" : {
+            "name" : "Field_Type"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "Field_Type" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Field_Type_replace",
+          "label" : "Field Type",
+          "formulaExpression" : "coalesce(Field_Type, null, '-')",
+          "precision" : 255
+        } ]
+      }
+    },
+    "REPLACE4" : {
+      "action" : "formula",
+      "sources" : [ "REPLACE3" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "Source_Object_replace",
+          "newProperties" : {
+            "name" : "Source_Object"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "Source_Object" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Source_Object_replace",
+          "label" : "Source Object",
+          "formulaExpression" : "coalesce(Source_Object, null, '-')",
+          "precision" : 255
+        } ]
+      }
+    },
+    "REPLACE5" : {
+      "action" : "formula",
+      "sources" : [ "REPLACE4" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "Logic_replace",
+          "newProperties" : {
+            "name" : "Logic"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "Logic" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Logic_replace",
+          "label" : "Logic",
+          "formulaExpression" : "coalesce(Logic, null, '-')",
+          "precision" : 255
+        } ]
+      }
+    },
+    "REPLACE6" : {
+      "action" : "formula",
+      "sources" : [ "REPLACE5" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "Business_Description_replace",
+          "newProperties" : {
+            "name" : "Business_Description"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "Business_Description" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Business_Description_replace",
+          "label" : "Business Description",
+          "formulaExpression" : "coalesce(Business_Description, null, '-')",
+          "precision" : 255
+        } ]
+      }
+    },
+    "REPLACE7" : {
+      "action" : "formula",
+      "sources" : [ "REPLACE6" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "Derived_In_Object_replace",
+          "newProperties" : {
+            "name" : "Derived_In_Object"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "Derived_In_Object" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "Derived_In_Object_replace",
+          "label" : "Derived In Object",
+          "formulaExpression" : "coalesce(Derived_In_Object, null, '-')",
+          "precision" : 255
+        } ]
+      }
+    },
+    "FILL0" : {
+      "action" : "formula",
+      "sources" : [ "REPLACE7" ],
+      "schema" : {
+        "fields" : [ {
+          "name" : "Used.NumberAssetsUsingField_fill",
+          "newProperties" : {
+            "name" : "Used.NumberAssetsUsingField"
+          }
+        } ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "Used.NumberAssetsUsingField" ]
+        }
+      },
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "NUMBER",
+          "name" : "Used.NumberAssetsUsingField_fill",
+          "label" : "Number of Assets Using Field",
+          "formulaExpression" : "coalesce(\"Used.NumberAssetsUsingField\", null, 0)",
+          "precision" : 18,
+          "scale" : 0
+        } ]
+      }
+    },
+    "LOAD_DATASET2" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "Dataset_API_Name", "Business_Description", "Field_API_Name" ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Field Inventory Business Description (C)",
+          "name" : "CrmaAnalytics__Field_Inventory_Business_Description_C"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "LOAD_DATASET3" : {
+      "action" : "load",
+      "sources" : [ ],
+      "parameters" : {
+        "fields" : [ "Field_Human_Readable_Name", "Dataset_Human_Readable_Name", "Asset_Type", "Dataset_API_Name", "Asset_Unique_ID", "Asset_Human_Readable_Name", "Field_API_Name" ],
+        "dataset" : {
+          "type" : "analyticsDataset",
+          "label" : "Field Analytics (Kyni API)",
+          "name" : "CrmaAnalytics__Field_Analytics_Kyni_API"
+        },
+        "sampleDetails" : {
+          "type" : "TopN",
+          "sortBy" : [ ]
+        },
+        "preserveCurrencyFields" : [ ]
+      }
+    },
+    "EXTRACT0" : {
+      "action" : "extractGrains",
+      "sources" : [ "LOAD_DATASET3" ],
+      "parameters" : {
+        "grainExtractions" : [ ]
+      }
+    },
+    "AGGREGATE1" : {
+      "action" : "aggregate",
+      "sources" : [ "EXTRACT0" ],
+      "parameters" : {
+        "aggregations" : [ {
+          "action" : "UNIQUE",
+          "source" : "Asset_Unique_ID",
+          "name" : "NumberAssetsUsingField",
+          "label" : "Number of Assets Using Field"
+        } ],
+        "groupings" : [ "Field_API_Name", "Dataset_API_Name" ],
+        "pivots" : [ ],
+        "nodeType" : "STANDARD"
+      }
+    },
+    "JOIN1" : {
+      "action" : "join",
+      "sources" : [ "JOIN0", "AGGREGATE1" ],
+      "schema" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "Used.Field_API_Name", "Used.Dataset_API_Name" ]
+        }
+      },
+      "parameters" : {
+        "joinType" : "LOOKUP",
+        "leftKeys" : [ "Dataset_API_Name", "Field_API_Name" ],
+        "rightQualifier" : "Used",
+        "rightKeys" : [ "Dataset_API_Name", "Field_API_Name" ]
+      }
+    },
+    "FORMULA0" : {
+      "action" : "formula",
+      "sources" : [ "FILL0" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "IsFieldUsed",
+          "label" : "Is Field Used",
+          "formulaExpression" : "case \r\n    when \"Used.NumberAssetsUsingField\" > 0\r\n    then 'true'\r\n    else 'false'\r\nend",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "FORMULA4" : {
+      "action" : "formula",
+      "sources" : [ "FORMULA0" ],
+      "parameters" : {
+        "expressionType" : "SQL",
+        "fields" : [ {
+          "type" : "TEXT",
+          "name" : "AssetNamesUsingField_Dimension",
+          "label" : "Asset Names Using Field Dimension",
+          "formulaExpression" : "array_join(\"UsingField.AssetNamesUsingField_MV\", '; ')",
+          "precision" : 255,
+          "defaultValue" : ""
+        } ]
+      }
+    },
+    "JOIN2" : {
+      "action" : "join",
+      "sources" : [ "JOIN1", "EDIT_ATTRIBUTES1" ],
+      "schema" : {
+        "fields" : [ ],
+        "slice" : {
+          "mode" : "DROP",
+          "ignoreMissingFields" : true,
+          "fields" : [ "UsingField.Field_Human_Readable_Name", "UsingField.Dataset_Human_Readable_Name", "UsingField.Asset_Type", "UsingField.Dataset_API_Name", "UsingField.Asset_Unique_ID", "UsingField.Field_API_Name" ]
+        }
+      },
+      "parameters" : {
+        "joinType" : "MULTI_VALUE_LOOKUP",
+        "leftKeys" : [ "Dataset_API_Name", "Field_API_Name" ],
+        "rightQualifier" : "UsingField",
+        "rightKeys" : [ "Dataset_API_Name", "Field_API_Name" ]
+      }
+    },
+    "EDIT_ATTRIBUTES1" : {
+      "action" : "schema",
+      "sources" : [ "LOAD_DATASET3" ],
+      "parameters" : {
+        "fields" : [ {
+          "name" : "Asset_Human_Readable_Name",
+          "newProperties" : {
+            "label" : "Asset Names Using Field MV",
+            "name" : "AssetNamesUsingField_MV"
+          }
+        } ]
+      }
+    }
+  },
+  "ui" : {
+    "nodes" : {
+      "LOAD_DATASET1" : {
+        "label" : "Field Inventory (Kyni API)",
+        "type" : "LOAD_DATASET",
+        "top" : 112.1,
+        "left" : 112.30000000000001,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "JOIN0" : {
+        "label" : "Join Business Description to Field Inventory",
+        "description" : "",
+        "type" : "JOIN",
+        "top" : 112,
+        "left" : 252
+      },
+      "OUTPUT0" : {
+        "label" : "Field Inventory (Kyni)",
+        "description" : "",
+        "type" : "OUTPUT",
+        "top" : 112.5,
+        "left" : 1092.3
+      },
+      "TRANSFORM0" : {
+        "label" : "Edit Attributes",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 112.5,
+        "left" : 812.3,
+        "graph" : {
+          "EDIT_ATTRIBUTES0" : {
+            "label" : "Edit Attributes"
+          },
+          "REPLACE0" : {
+            "parameters" : {
+              "type" : "REPLACE_UI"
+            },
+            "label" : "Replace"
+          },
+          "REPLACE1" : {
+            "parameters" : {
+              "type" : "REPLACE_UI"
+            },
+            "label" : "Replace"
+          },
+          "REPLACE2" : {
+            "parameters" : {
+              "type" : "REPLACE_UI"
+            },
+            "label" : "Replace"
+          },
+          "REPLACE3" : {
+            "parameters" : {
+              "type" : "REPLACE_UI"
+            },
+            "label" : "Replace"
+          },
+          "REPLACE4" : {
+            "parameters" : {
+              "type" : "REPLACE_UI"
+            },
+            "label" : "Replace"
+          },
+          "REPLACE5" : {
+            "parameters" : {
+              "type" : "REPLACE_UI"
+            },
+            "label" : "Replace"
+          },
+          "REPLACE6" : {
+            "parameters" : {
+              "type" : "REPLACE_UI"
+            },
+            "label" : "Replace"
+          },
+          "REPLACE7" : {
+            "parameters" : {
+              "type" : "REPLACE_UI"
+            },
+            "label" : "Replace"
+          },
+          "FILL0" : {
+            "parameters" : {
+              "type" : "FILL_UI"
+            },
+            "label" : "Fill"
+          }
+        },
+        "connectors" : [ {
+          "source" : "EDIT_ATTRIBUTES0",
+          "target" : "REPLACE0"
+        }, {
+          "source" : "REPLACE0",
+          "target" : "REPLACE1"
+        }, {
+          "source" : "REPLACE1",
+          "target" : "REPLACE2"
+        }, {
+          "source" : "REPLACE2",
+          "target" : "REPLACE3"
+        }, {
+          "source" : "REPLACE3",
+          "target" : "REPLACE4"
+        }, {
+          "source" : "REPLACE4",
+          "target" : "REPLACE5"
+        }, {
+          "source" : "REPLACE5",
+          "target" : "REPLACE6"
+        }, {
+          "source" : "REPLACE6",
+          "target" : "REPLACE7"
+        }, {
+          "source" : "REPLACE7",
+          "target" : "FILL0"
+        } ]
+      },
+      "LOAD_DATASET2" : {
+        "label" : "Field Inventory Business Description (C)",
+        "type" : "LOAD_DATASET",
+        "top" : 251.89999999999998,
+        "left" : 112.9,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "LOAD_DATASET3" : {
+        "label" : "Field Analytics (Kyni API)",
+        "type" : "LOAD_DATASET",
+        "top" : 392,
+        "left" : 391.9,
+        "parameters" : {
+          "sampleSize" : 2000
+        }
+      },
+      "AGGREGATE0" : {
+        "label" : "Count Times Asset Users Per Field",
+        "description" : "",
+        "type" : "AGGREGATE",
+        "top" : 252,
+        "left" : 392,
+        "graph" : {
+          "EXTRACT0" : null,
+          "AGGREGATE1" : null
+        },
+        "connectors" : [ {
+          "source" : "EXTRACT0",
+          "target" : "AGGREGATE1"
+        } ]
+      },
+      "JOIN1" : {
+        "label" : "Join Number of Assets Using Field to Field Inventory",
+        "description" : "",
+        "type" : "JOIN",
+        "top" : 112,
+        "left" : 392
+      },
+      "TRANSFORM2" : {
+        "label" : "Derive Fields",
+        "description" : "",
+        "type" : "TRANSFORM",
+        "top" : 112.5,
+        "left" : 952.3,
+        "graph" : {
+          "FORMULA0" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate Is Field Used"
+          },
+          "FORMULA4" : {
+            "parameters" : {
+              "type" : "BASE_FORMULA_UI"
+            },
+            "label" : "Calculate Asset Names Using Field Dimension"
+          }
+        },
+        "connectors" : [ {
+          "source" : "FORMULA0",
+          "target" : "FORMULA4"
+        } ]
+      },
+      "JOIN2" : {
+        "label" : "Join MV Asset Name List to Field Inventory",
+        "description" : "",
+        "type" : "JOIN",
+        "top" : 113.30000000000001,
+        "left" : 532.1
+      },
+      "TRANSFORM3" : {
+        "label" : "Edit Attributes",
+        "description" : "because we want clean names for the MV",
+        "type" : "TRANSFORM",
+        "top" : 252.5,
+        "left" : 532,
+        "graph" : {
+          "EDIT_ATTRIBUTES1" : {
+            "label" : "Edit Attributes"
+          }
+        },
+        "connectors" : [ ]
+      }
+    },
+    "connectors" : [ {
+      "source" : "LOAD_DATASET1",
+      "target" : "JOIN0"
+    }, {
+      "source" : "TRANSFORM2",
+      "target" : "OUTPUT0"
+    }, {
+      "source" : "LOAD_DATASET2",
+      "target" : "JOIN0"
+    }, {
+      "source" : "LOAD_DATASET3",
+      "target" : "AGGREGATE0"
+    }, {
+      "source" : "JOIN0",
+      "target" : "JOIN1"
+    }, {
+      "source" : "AGGREGATE0",
+      "target" : "JOIN1"
+    }, {
+      "source" : "TRANSFORM0",
+      "target" : "TRANSFORM2"
+    }, {
+      "source" : "JOIN1",
+      "target" : "JOIN2"
+    }, {
+      "source" : "JOIN2",
+      "target" : "TRANSFORM0"
+    }, {
+      "source" : "TRANSFORM3",
+      "target" : "JOIN2"
+    }, {
+      "source" : "LOAD_DATASET3",
+      "target" : "TRANSFORM3"
+    } ],
+    "hiddenColumns" : [ ]
+  },
+  "runMode" : "full"
+}
